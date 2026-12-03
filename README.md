@@ -32,7 +32,7 @@ Built with an agent-first architecture using modern Python frameworks including 
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.11 or higher (tested on 3.13)
 - O*NET Web Services API credentials (free registration at [O*NET Interest Profiler](https://services.onetcenter.org/))
 
 ### Setup
@@ -72,6 +72,7 @@ Built with an agent-first architecture using modern Python frameworks including 
    OPENAI_API_KEY=your_openai_api_key
    ```
    # Optional environment variables
+   OPENAI_MODEL=gpt-4.1-mini  # Default. Must be a non-reasoning chat model (gpt-5* needs code changes)
    LOG_LEVEL=INFO        # Default logging verbosity
    LOG_FILE=logs/run_<timestamp>.log  # Optional path to write logs
 
@@ -98,17 +99,17 @@ Required columns:
 ### 2. Validate Your CSV
 
 ```bash
-diocesan-persona-builder validate data/roles.csv
+diocesan-persona-builder validate diocesan_roles_onet.csv
 ```
 
 ### 3. Generate Personas
 
 ```bash
-diocesan-persona-builder generate data/roles.csv --output-dir output/personas
+diocesan-persona-builder generate diocesan_roles_onet.csv --output-dir output/personas
 ```
 Or to target a single role:
 ```bash
-diocesan-persona-builder generate data/roles.csv --role parish-secretary --output-dir output/personas
+diocesan-persona-builder generate diocesan_roles_onet.csv --role "Diocese Administrative Assistant" --output-dir output/personas
 ```
 
 This will:
@@ -135,21 +136,21 @@ All commands support global options:
 Validate CSV file structure and display summary.
 
 ```bash
-diocesan-persona-builder validate data/roles.csv
+diocesan-persona-builder validate diocesan_roles_onet.csv
 ```
 
 ### `load <csv_path>`
 Load and display roles from CSV file.
 
 ```bash
-diocesan-persona-builder load data/roles.csv --limit 10
+diocesan-persona-builder load diocesan_roles_onet.csv --limit 10
 ```
 
 ### `fetch <csv_path>`
 Fetch O*NET data for all roles in CSV.
 
 ```bash
-diocesan-persona-builder fetch data/roles.csv --force
+diocesan-persona-builder fetch diocesan_roles_onet.csv --force
 ```
 
 Options:
@@ -159,7 +160,7 @@ Options:
 Complete pipeline: load CSV, fetch O*NET data, generate personas (with enhanced progress bars).
 
 ```bash
-diocesan-persona-builder generate data/roles.csv --output-dir output --force --role parish-secretary
+diocesan-persona-builder generate diocesan_roles_onet.csv --output-dir output --force --role "Diocese Administrative Assistant"
 ```
 
 Options:
@@ -238,6 +239,10 @@ output_config:
   output_dir: "output"
   template_dir: "templates"
   file_pattern: "persona_{role_slug}.md"
+
+# OpenAI (technology filtering and user-persona conversion)
+openai_api_key: null
+openai_model: "gpt-4.1-mini"  # env OPENAI_MODEL
 
 # Logging Configuration
 log_level: "INFO"
@@ -360,7 +365,7 @@ diocesan_persona_builder/
 Enable debug logging for troubleshooting:
 
 ```bash
-diocesan-persona-builder --log-level DEBUG generate data/roles.csv
+diocesan-persona-builder --log-level DEBUG generate diocesan_roles_onet.csv
 ```
 
 ## Contributing

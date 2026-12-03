@@ -1,15 +1,19 @@
 """CSV loader module for diocesan roles data."""
 
 import logging
+import re
 from pathlib import Path
 from typing import List, Dict, Any
 import pandas as pd
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 from .config import CSVConfig
 
 
 logger = logging.getLogger(__name__)
+
+# O*NET-SOC codes look like 43-6014.00
+ONET_CODE_PATTERN = re.compile(r"^\d{2}-\d{4}\.\d{2}$")
 
 
 class DiocesanRole(BaseModel):
@@ -21,13 +25,14 @@ class DiocesanRole(BaseModel):
     onet_title: str = Field(..., description="O*NET occupation title")
     mapping_notes: str = Field(default="", description="Notes about the mapping")
     
-    @validator("onet_code")
+    @field_validator("onet_code")
+    @classmethod
     def validate_onet_code(cls, v: str) -> str:
-        """Validate O*NET code format."""
-        # O*NET codes are typically in format XX-XXXX.XX
-        if not v or len(v) < 7:
-            raise ValueError(f"Invalid O*NET code format: {v}")
-        return v.strip()
+        """Validate O*NET code format (XX-XXXX.XX)."""
+        v = (v or "").strip()
+        if not ONET_CODE_PATTERN.match(v):
+            raise ValueError(f"Invalid O*NET code format (expected XX-XXXX.XX): {v!r}")
+        return v
     
     @property
     def role_slug(self) -> str:
@@ -158,12 +163,24 @@ class CSVLoader:
         """
         try:
             df = pd.read_csv(self.config.file_path, nrows=5)  # Read only first 5 rows for validation
-            
+            missing_columns = sorted(set(self.config.required_columns) - set(df.columns))
+            extra_columns = sorted(set(df.columns) - set(self.config.required_columns))
+
+            if missing_columns:
+                # A file without the required columns is not a valid roles CSV.
+                return {
+                    "valid": False,
+                    "error": f"CSV missing required columns: {missing_columns}",
+                    "columns": list(df.columns),
+                    "missing_columns": missing_columns,
+                    "extra_columns": extra_columns,
+                }
+
             return {
                 "valid": True,
                 "columns": list(df.columns),
-                "missing_columns": list(set(self.config.required_columns) - set(df.columns)),
-                "extra_columns": list(set(df.columns) - set(self.config.required_columns)),
+                "missing_columns": missing_columns,
+                "extra_columns": extra_columns,
                 "row_count": len(pd.read_csv(self.config.file_path)),
                 "sample_data": df.to_dict("records")
             }

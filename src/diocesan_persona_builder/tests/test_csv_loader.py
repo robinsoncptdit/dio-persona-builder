@@ -146,11 +146,21 @@ class TestCSVLoader:
         assert first_role.onet_code == "43-6014.00"
     
     def test_missing_csv_file(self, tmp_path):
-        """Test error handling for missing CSV file."""
+        """CSVConfig rejects a missing file; CSVLoader catches one deleted later."""
         missing_file = tmp_path / "missing.csv"
-        
+
+        # CSVConfig validates existence up front.
+        with pytest.raises(ValidationError):
+            CSVConfig(file_path=missing_file)
+
+        # CSVLoader re-checks, covering a file removed after config creation.
+        csv_file = tmp_path / "vanishing.csv"
+        csv_file.write_text("role_title,setting,onet_code,onet_title,mapping_notes\n")
+        config = CSVConfig(file_path=csv_file)
+        csv_file.unlink()
+
         with pytest.raises(FileNotFoundError):
-            config = CSVConfig(file_path=missing_file)
+            CSVLoader(config)
     
     def test_csv_missing_required_columns(self, tmp_path):
         """Test CSV with missing required columns."""

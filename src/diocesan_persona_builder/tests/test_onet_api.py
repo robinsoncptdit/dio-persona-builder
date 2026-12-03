@@ -15,6 +15,7 @@ from diocesan_persona_builder.core.onet_api import (
     ONetAPIClient
 )
 from diocesan_persona_builder.core.config import ONetCredentials, APIConfig
+from diocesan_persona_builder.core.exceptions import ONetAPIError
 
 
 class TestONetModels:
@@ -23,10 +24,10 @@ class TestONetModels:
     def test_onet_skill_model(self):
         """Test ONetSkill model creation."""
         skill_data = {
-            "element_id": "2.A.1.a",
-            "element_name": "Reading Comprehension",
+            "id": "2.A.1.a",
+            "name": "Reading Comprehension",
             "scale_id": "IM",
-            "data_value": 75.0,
+            "value": 75.0,
             "n": 100,
             "standard_error": 2.5
         }
@@ -42,8 +43,8 @@ class TestONetModels:
     def test_onet_task_model(self):
         """Test ONetTask model creation."""
         task_data = {
-            "task_id": 1,
-            "task": "Answer telephones and direct calls",
+            "id": 1,
+            "name": "Answer telephones and direct calls",
             "task_type": "Core"
         }
         
@@ -55,10 +56,10 @@ class TestONetModels:
     def test_onet_knowledge_model(self):
         """Test ONetKnowledge model creation."""
         knowledge_data = {
-            "element_id": "2.C.1.a",
-            "element_name": "Administration and Management",
+            "id": "2.C.1.a",
+            "name": "Administration and Management",
             "scale_id": "IM",
-            "data_value": 60.0
+            "value": 60.0
         }
         
         knowledge = ONetKnowledge(**knowledge_data)
@@ -144,11 +145,13 @@ class TestONetAPIClient:
         # Mock error response
         mock_response = Mock()
         mock_response.status_code = 404
-        mock_response.raise_for_status.side_effect = requests.HTTPError("Not found")
+        mock_response.text = "not found"
         mock_get.return_value = mock_response
-        
-        with pytest.raises(requests.HTTPError):
+
+        with pytest.raises(ONetAPIError) as exc_info:
             api_client._make_request("test/endpoint")
+
+        assert exc_info.value.status_code == 404
     
     @patch('diocesan_persona_builder.core.onet_api.requests.Session.get')
     @patch('time.sleep')
@@ -158,11 +161,13 @@ class TestONetAPIClient:
         mock_response = Mock()
         mock_response.status_code = 429
         mock_response.headers = {"Retry-After": "2"}
+        mock_response.text = "rate limited"
         mock_get.return_value = mock_response
-        
-        with pytest.raises(requests.RequestException):
+
+        with pytest.raises(ONetAPIError) as exc_info:
             api_client._make_request("test/endpoint")
-        
+
+        assert exc_info.value.status_code == 429
         mock_sleep.assert_called_with(2)
     
     @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient._make_request')
@@ -178,24 +183,25 @@ class TestONetAPIClient:
     @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient._make_request')
     def test_get_skills(self, mock_request, api_client):
         """Test get skills for occupation."""
+        # Shape of the live O*NET Web Services response (verified 2026-12-03)
         mock_response = {
             "element": [
                 {
-                    "element_id": "2.A.1.a",
-                    "element_name": "Reading Comprehension", 
-                    "scale_id": "IM",
-                    "data_value": 75.0
+                    "id": "2.A.1.a",
+                    "name": "Reading Comprehension",
+                    "score": {"value": 75.0}
                 }
             ]
         }
         mock_request.return_value = mock_response
-        
+
         skills = api_client.get_skills("43-6014.00")
-        
+
         assert len(skills) == 1
         assert isinstance(skills[0], ONetSkill)
         assert skills[0].element_name == "Reading Comprehension"
-        mock_request.assert_called_with("online/occupations/43-6014.00/skills")
+        assert skills[0].data_value == 75.0
+        mock_request.assert_called_with("online/occupations/43-6014.00/details/skills")
     
     @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient._make_request')
     def test_get_tasks(self, mock_request, api_client):
@@ -203,20 +209,21 @@ class TestONetAPIClient:
         mock_response = {
             "task": [
                 {
-                    "task_id": 1,
-                    "task": "Answer telephones",
-                    "task_type": "Core"
+                    "id": 1,
+                    "statement": "Answer telephones",
+                    "category": "Core"
                 }
             ]
         }
         mock_request.return_value = mock_response
-        
+
         tasks = api_client.get_tasks("43-6014.00")
-        
+
         assert len(tasks) == 1
         assert isinstance(tasks[0], ONetTask)
         assert tasks[0].task == "Answer telephones"
-        mock_request.assert_called_with("online/occupations/43-6014.00/tasks")
+        assert tasks[0].task_type == "Core"
+        mock_request.assert_called_with("online/occupations/43-6014.00/details/tasks")
     
     @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient._make_request')
     def test_get_knowledge(self, mock_request, api_client):
@@ -224,21 +231,21 @@ class TestONetAPIClient:
         mock_response = {
             "element": [
                 {
-                    "element_id": "2.C.1.a",
-                    "element_name": "Administration and Management",
-                    "scale_id": "IM", 
-                    "data_value": 60.0
+                    "id": "2.C.1.a",
+                    "name": "Administration and Management",
+                    "score": {"value": 60.0}
                 }
             ]
         }
         mock_request.return_value = mock_response
-        
+
         knowledge = api_client.get_knowledge("43-6014.00")
-        
+
         assert len(knowledge) == 1
         assert isinstance(knowledge[0], ONetKnowledge)
         assert knowledge[0].element_name == "Administration and Management"
-        mock_request.assert_called_with("online/occupations/43-6014.00/knowledge")
+        assert knowledge[0].data_value == 60.0
+        mock_request.assert_called_with("online/occupations/43-6014.00/details/knowledge")
     
     @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient.get_occupation')
     @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient.get_skills')
@@ -264,14 +271,14 @@ class TestONetAPIClient:
         }
         mock_skills.return_value = [
             ONetSkill(
-                element_id="2.A.1.a",
-                element_name="Reading",
+                id="2.A.1.a",
+                name="Reading",
                 scale_id="IM",
-                data_value=75.0
+                value=75.0
             )
         ]
         mock_tasks.return_value = [
-            ONetTask(task_id=1, task="Test task", task_type="Core")
+            ONetTask(id=1, name="Test task", task_type="Core")
         ]
         mock_knowledge.return_value = []
         mock_work_context.return_value = []

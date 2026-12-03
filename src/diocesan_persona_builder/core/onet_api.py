@@ -14,7 +14,7 @@ from tenacity import (
     before_log,
     after_log
 )
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .config import ONetCredentials, APIConfig
 from .exceptions import (
@@ -32,7 +32,7 @@ class ONetSkill(BaseModel):
     """O*NET Skill data model."""
     
     id: Optional[str] = Field(None)
-    name: Optional[str] = Field(None)
+    name: str = Field(...)
     value: Optional[float] = Field(None)
     scale_id: str = Field(default="IM")
     n: Optional[int] = Field(None)
@@ -51,15 +51,14 @@ class ONetSkill(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 class ONetTask(BaseModel):
     """O*NET Task data model."""
     
     id: Optional[int] = Field(None)
-    name: Optional[str] = Field(None)  # This will be the task name/description
+    name: str = Field(...)  # This will be the task name/description
     value: Optional[float] = Field(None)
     scale_id: str = Field(default="IM")
     task_type: Optional[str] = Field(None)
@@ -80,15 +79,14 @@ class ONetTask(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 class ONetKnowledge(BaseModel):
     """O*NET Knowledge data model."""
     
     id: Optional[str] = Field(None)
-    name: Optional[str] = Field(None)
+    name: str = Field(...)
     value: Optional[float] = Field(None)
     scale_id: str = Field(default="IM")
     n: Optional[int] = Field(None)
@@ -107,15 +105,14 @@ class ONetKnowledge(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 class ONetWorkContext(BaseModel):
     """O*NET Work Context data model."""
     
     id: Optional[str] = Field(None)
-    name: Optional[str] = Field(None)
+    name: str = Field(...)
     value: Optional[float] = Field(None)
     scale_id: str = Field(default="CX")
     n: Optional[int] = Field(None)
@@ -134,15 +131,14 @@ class ONetWorkContext(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 class ONetWorkStyle(BaseModel):
     """O*NET Work Style data model."""
     
     id: Optional[str] = Field(None)
-    name: Optional[str] = Field(None)
+    name: str = Field(...)
     value: Optional[float] = Field(None)
     scale_id: str = Field(default="IM")
     n: Optional[int] = Field(None)
@@ -161,15 +157,14 @@ class ONetWorkStyle(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 class ONetAbility(BaseModel):
     """O*NET Ability data model."""
     
     id: Optional[str] = Field(None)
-    name: Optional[str] = Field(None)
+    name: str = Field(...)
     value: Optional[float] = Field(None)
     scale_id: str = Field(default="IM")
     n: Optional[int] = Field(None)
@@ -188,15 +183,14 @@ class ONetAbility(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 class ONetPersonality(BaseModel):
     """O*NET Personality/Interest data model."""
     
     id: Optional[str] = Field(None)
-    name: Optional[str] = Field(None)
+    name: str = Field(...)
     value: Optional[float] = Field(None)
     scale_id: str = Field(default="OI")
     n: Optional[int] = Field(None)
@@ -215,8 +209,7 @@ class ONetPersonality(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 class ONetTechnology(BaseModel):
@@ -241,8 +234,7 @@ class ONetTechnology(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 class ONetEducation(BaseModel):
@@ -268,8 +260,7 @@ class ONetEducation(BaseModel):
     def data_value(self) -> float:
         return self.value
     
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 @dataclass

@@ -145,10 +145,16 @@ class TestSettings:
         assert isinstance(settings.api_config, APIConfig)
         assert isinstance(settings.output_config, OutputConfig)
     
-    def test_missing_credentials(self):
-        """Test validation with missing credentials."""
+    def test_missing_credentials(self, monkeypatch):
+        """Test validation with missing credentials.
+
+        Hermetic: ignore the project's real .env and any ONET_* variables in the
+        shell, otherwise this test passes or fails depending on the machine.
+        """
+        monkeypatch.delenv("ONET_USERNAME", raising=False)
+        monkeypatch.delenv("ONET_PASSWORD", raising=False)
         with pytest.raises(ValidationError):
-            Settings()
+            Settings(_env_file=None)
     
     def test_csv_config_creation(self, tmp_path):
         """Test CSV config creation."""

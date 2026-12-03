@@ -2,15 +2,15 @@
 
 from pathlib import Path
 from typing import Optional, Dict, Any
-from pydantic import BaseModel, Field, validator, SecretStr
+from pydantic import BaseModel, Field, field_validator, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class ONetCredentials(BaseModel):
     """O*NET API credentials model."""
-    
-    username: str = Field(..., description="O*NET API username")
-    password: SecretStr = Field(..., description="O*NET API password")
+
+    username: str = Field(..., min_length=1, description="O*NET API username")
+    password: SecretStr = Field(..., min_length=1, description="O*NET API password")
     
     @property
     def auth_tuple(self) -> tuple[str, str]:
@@ -34,14 +34,25 @@ class APIConfig(BaseModel):
 class OutputConfig(BaseModel):
     """Output configuration settings."""
     
-    output_dir: Path = Field(default=Path("output"), description="Output directory for personas")
-    template_dir: Path = Field(default=Path("templates"), description="Template directory")
+    # validate_default=True: Pydantic skips validators on default values, so
+    # without it the default directories were never created.
+    output_dir: Path = Field(
+        default=Path("output"),
+        validate_default=True,
+        description="Output directory for personas"
+    )
+    template_dir: Path = Field(
+        default=Path("templates"),
+        validate_default=True,
+        description="Template directory"
+    )
     file_pattern: str = Field(
         default="persona_{role_slug}.md",
         description="Output filename pattern"
     )
-    
-    @validator("output_dir", "template_dir")
+
+    @field_validator("output_dir", "template_dir")
+    @classmethod
     def ensure_path_exists(cls, v: Path) -> Path:
         """Ensure directories exist."""
         v.mkdir(parents=True, exist_ok=True)
@@ -63,9 +74,10 @@ class CSVConfig(BaseModel):
         description="Required CSV columns"
     )
     
-    @validator("file_path")
+    @field_validator("file_path")
+    @classmethod
     def validate_csv_exists(cls, v: Path) -> Path:
-        """Validate CSV file exists."""
+        """Validate CSV file exists (surfaces as a ValidationError)."""
         if not v.exists():
             raise ValueError(f"CSV file not found: {v}")
         if v.suffix.lower() != ".csv":

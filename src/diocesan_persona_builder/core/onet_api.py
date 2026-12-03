@@ -670,14 +670,19 @@ class ONetAPIClient:
         data = self._make_request(endpoint)
         
         education_requirements = []
-        # Education has a different structure with level_required
-        for item in data.get("level_required", []):
+        # Live shape (verified 2026-12-03):
+        #   {"level_required": {"category": [{"name": ..., "score": {"scale": ..., "value": ...}}]}}
+        # level_required is a dict, not a list. Iterating it directly yielded the
+        # key "category" (a str), so every item failed with "'str' object has no
+        # attribute 'get'" and education was silently empty for every role.
+        level_required = data.get("level_required") or {}
+        for item in level_required.get("category", []):
             try:
                 # Map the education item structure
                 edu_data = {
                     "id": item.get("id"),
-                    "name": item.get("category"),
-                    "value": item.get("score", {}).get("value"),
+                    "name": item.get("name"),
+                    "value": (item.get("score") or {}).get("value"),
                     "scale_id": "RL",
                     "n": None,
                     "standard_error": None

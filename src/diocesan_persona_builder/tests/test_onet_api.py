@@ -226,6 +226,41 @@ class TestONetAPIClient:
         mock_request.assert_called_with("online/occupations/43-6014.00/details/tasks")
     
     @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient._make_request')
+    def test_get_education_parses_live_shape(self, mock_request, api_client):
+        """details/education nests categories under level_required (a dict).
+
+        Regression: the parser iterated level_required directly, got the key
+        "category" (a str), and returned [] for every occupation.
+        """
+        # Shape and values copied from the live API for 43-6014.00 (2026-12-03)
+        mock_request.return_value = {
+            "code": "43-6014.00",
+            "report": "https://example.test/report",
+            "level_required": {
+                "category": [
+                    {"name": "High school diploma or equivalent",
+                     "score": {"scale": "Percentage of Respondents", "value": 50}},
+                    {"name": "Bachelor’s degree",
+                     "score": {"scale": "Percentage of Respondents", "value": 11}},
+                ]
+            },
+        }
+
+        education = api_client.get_education("43-6014.00")
+
+        assert [e.name for e in education] == [
+            "High school diploma or equivalent", "Bachelor’s degree"
+        ]
+        assert [e.value for e in education] == [50, 11]
+        assert all(e.scale_id == "RL" for e in education)
+        mock_request.assert_called_with("online/occupations/43-6014.00/details/education")
+
+    @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient._make_request')
+    def test_get_education_empty_when_no_level_required(self, mock_request, api_client):
+        mock_request.return_value = {"code": "43-6014.00"}
+        assert api_client.get_education("43-6014.00") == []
+
+    @patch('diocesan_persona_builder.core.onet_api.ONetAPIClient._make_request')
     def test_get_knowledge(self, mock_request, api_client):
         """Test get knowledge for occupation."""
         mock_response = {

@@ -5,6 +5,10 @@ from typing import Optional, Dict, Any
 from pydantic import BaseModel, Field, field_validator, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Replaces the retired gpt-3.5-turbo. Chosen 2026-12-03 from the models the
+# project's key can actually list (client.models.list()), not from memory.
+DEFAULT_OPENAI_MODEL = "gpt-4.1-mini"
+
 
 class ONetCredentials(BaseModel):
     """O*NET API credentials model."""
@@ -112,6 +116,14 @@ class Settings(BaseSettings):
     
     # OpenAI API for technology filtering
     openai_api_key: Optional[str] = Field(None, description="OpenAI API key for technology filtering")
+    openai_model: str = Field(
+        default=DEFAULT_OPENAI_MODEL,
+        description=(
+            "OpenAI chat model for technology filtering and user-persona conversion "
+            "(env: OPENAI_MODEL). Must accept max_tokens and temperature, so use a "
+            "non-reasoning model such as gpt-4.1-mini; gpt-5* models would need code changes."
+        ),
+    )
     
     @property
     def credentials(self) -> ONetCredentials:

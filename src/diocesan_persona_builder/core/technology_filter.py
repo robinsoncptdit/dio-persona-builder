@@ -4,19 +4,23 @@ import logging
 from typing import List, Optional
 from openai import OpenAI
 
+from .config import DEFAULT_OPENAI_MODEL
+
 logger = logging.getLogger(__name__)
 
 
 class TechnologyFilter:
     """Filter technology lists using OpenAI to select role-appropriate tools."""
-    
-    def __init__(self, api_key: Optional[str] = None):
+
+    def __init__(self, api_key: Optional[str] = None, model: str = DEFAULT_OPENAI_MODEL):
         """Initialize the technology filter.
-        
+
         Args:
             api_key: OpenAI API key. If None, filtering will be skipped.
+            model: OpenAI chat model name (Settings.openai_model).
         """
         self.api_key = api_key
+        self.model = model
         self.client = OpenAI(api_key=api_key) if api_key else None
     
     def filter_technologies(self, role_title: str, role_setting: str, technologies: List[str], max_items: int = 8) -> List[str]:
@@ -53,7 +57,7 @@ Please respond with ONLY the names of the selected technologies, one per line, n
 
             # Call OpenAI
             response = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=self.model,
                 messages=[
                     {"role": "user", "content": prompt}
                 ],

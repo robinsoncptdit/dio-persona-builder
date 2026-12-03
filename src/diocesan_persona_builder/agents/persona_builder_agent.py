@@ -42,7 +42,10 @@ class PersonaBuilderAgent:
         )
         
         # Create shared technology filter for optimal persona-specific recommendations
-        self.technology_filter = TechnologyFilter(api_key=settings.openai_api_key)
+        self.technology_filter = TechnologyFilter(
+            api_key=settings.openai_api_key,
+            model=settings.openai_model,
+        )
         
         self.template_engine = TemplateEngine(
             template_dir=Path(__file__).parent.parent.parent.parent / "templates",

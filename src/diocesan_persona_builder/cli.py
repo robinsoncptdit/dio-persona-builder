@@ -34,6 +34,10 @@ load_dotenv()
 # Initialize Rich console for beautiful output
 console = Console()
 
+# Module logger. Was missing: every `logger.error(...)` in an error handler of
+# `generate` raised NameError, masking the real error and crashing the run.
+logger = logging.getLogger(__name__)
+
 # Configure logging
 def setup_logging(log_level: str = "INFO", log_file: Optional[Path] = None):
     """Setup logging configuration with optional file handler."""
@@ -421,7 +425,7 @@ def generate(ctx, csv_path: Path, output_dir: Path, force: bool, role: Optional[
                         
                         # Call OpenAI
                         response = openai_client.chat.completions.create(
-                            model="gpt-3.5-turbo",
+                            model=settings.openai_model,
                             messages=messages,
                             max_tokens=1500
                         )

@@ -2,10 +2,10 @@
 
 State: active
 Last updated: 2026-12-03
-Date source: session date, 2026-12-03. The work below is committed locally on master and NOT pushed.
+Date source: session date, 2026-12-03. The work below was pushed to origin/master on 2026-12-03 as a plain fast-forward (9b1487d..71004de), at the owner's direction.
 Current focus: Code is brought up to date (tests green, deprecated model replaced, dependencies pinned, five retired O*NET codes fixed). What remains needs the owner: rotate an exposed credential, add OpenAI credits, and decide what to push.
 Next actions:
-- Rotate the O*NET password (account `ptdiocese`). The old password was committed in the initial commit and sits in the history of the public GitHub repo robinsoncptdit/dio-persona-builder. Removing it from the files does not revoke it. Then decide whether to rewrite history (force push) or accept that the old value is dead, and push the local commits.
+- Rotate the O*NET password (account `ptdiocese`). The old password was committed in the initial commit and sits in the history of the public GitHub repo robinsoncptdit/dio-persona-builder. Removing it from the files does not revoke it. The owner chose to push without rewriting history, so the old password stays readable in the public history until it is rotated: this is the most urgent item.
 - Add credits to the OpenAI account, then run one role end to end to confirm the new default model (gpt-4.1-mini) accepts the calls, and generate personas for the five roles whose O*NET codes were fixed. Because education parsing was also fixed, existing personas lack an Education section; decide whether to regenerate.
 - Decide on crewai and pydantic-ai (declared, never imported, most of the dependency tree). Once decided, delete the old environment kept at venv.bak (gitignored; it can be moved back to venv to roll back).
 Blockers: OpenAI account returns insufficient_quota ("no credits remaining"), so Stage 2 (user personas) cannot run and the new model is untested against the live API. O*NET password rotation is outstanding and needs the account owner.

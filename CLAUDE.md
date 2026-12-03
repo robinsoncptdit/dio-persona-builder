@@ -40,7 +40,7 @@ not `output/`. The `output/user/` files are superseded. Do not regenerate over
 
 ## Test Commands
 ```bash
-# Test suite (56 tests). Includes a flake8 undefined-name check.
+# Test suite (57 tests). Includes a flake8 undefined-name check.
 venv/bin/python -m pytest
 
 # Validate configuration (prints settings; does not call any API)

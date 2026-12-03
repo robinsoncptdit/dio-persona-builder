@@ -299,12 +299,10 @@ class ONetAPIClient:
             "Accept": "application/json",
             "User-Agent": "diocesan-persona-builder/0.1.0"
         })
-        # Disable SSL verification for O*NET API (common issue)
-        self.session.verify = False
-        # Suppress urllib3 SSL warnings
-        import urllib3
-        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-        
+        # TLS verification stays on (requests' default). It was disabled here
+        # as a workaround, but services.onetcenter.org verifies cleanly
+        # (checked 2026-12-03), and this session carries Basic-auth credentials.
+
         self._last_request_time = 0.0
     
     def _rate_limit(self) -> None:

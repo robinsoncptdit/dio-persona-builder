@@ -5,10 +5,10 @@ import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
 
-from diocesan_persona_builder.core.config import ONetCredentials, APIConfig
+from diocesan_persona_builder.core.config import APIConfig, load_settings
 
 # Create client
-credentials = ONetCredentials(username="ptdiocese", password="REMOVED-ONET-PASSWORD")
+credentials = load_settings().credentials  # from .env (ONET_USERNAME, ONET_PASSWORD)
 config = APIConfig()
 
 from diocesan_persona_builder.core.onet_api import ONetAPIClient

@@ -17,6 +17,87 @@
 - The OpenAI key in `.env` belongs to this project. It is unrelated to the
   `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` rule: never add either of those
   to this project's environment.
+- **Feature work asks before it builds.** The global "for reversible, low-risk
+  actions, act rather than ask" yields, for features and behavior changes, to
+  superpowers' `brainstorming` gate: ask the design questions and get approval
+  before writing code. Reason: the owner chose superpowers as this project's
+  development workflow on 2026-12-03. Small fixes, doc edits and config edits
+  stay act-first (the skill agrees small changes in chat).
+
+## Development workflow: superpowers
+Adopted 2026-12-03 and now the default way work gets done here. Superpowers
+(`obra/superpowers`, by Jesse Vincent, MIT) is installed at user scope as
+`superpowers@claude-plugins-official`, v7.0.2 when this was written. Its skills
+trigger on their own and are mandatory workflows, not suggestions. Where an
+instruction in this file or in `~/.claude/CLAUDE.md` conflicts with a skill, the
+instruction wins.
+
+**Flow for any feature, behavior change or non-trivial fix** (the plugin
+README's "Basic Workflow"):
+1. `brainstorming` before building anything. Small changes are agreed in chat; a
+   project gets a written design.
+2. `using-git-worktrees` after the design is approved.
+3. `writing-plans`: tasks of a few minutes, each with exact paths, code and a
+   verification step.
+4. `subagent-driven-development` or `executing-plans`. The plan handoff asks
+   which and recommends one; wait for the owner's answer, never start either on
+   your own.
+5. `test-driven-development` during implementation: failing test, watch it
+   fail, minimal code, watch it pass, commit.
+6. `requesting-code-review` between tasks.
+7. `finishing-a-development-branch` when the tasks are done.
+
+Also: `systematic-debugging` for any bug or failing test before proposing a fix,
+and `verification-before-completion` before saying anything is done, fixed or
+passing. If a session goes wrong, ask for `diagnosing-superpowers`.
+
+**Where things go**
+- Design specs: `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed.
+- Plans: `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, committed.
+- Scratch state: `.superpowers/`. Worktrees: `.worktrees/`. Both are gitignored;
+  keep worktrees there and nowhere else.
+- `.documentation/` is the project's older requirements material. Do not put
+  superpowers output there.
+
+**Python and pytest bindings**
+- Test command: `venv/bin/python -m pytest`. Baseline on 2026-12-03: 57 passing.
+  Confirm the baseline is green before starting a task, and say the current
+  count if it has changed.
+- The suite is hermetic: no network and no `.env` (the Settings tests pass
+  `_env_file=None` and clear `ONET_*`/`OPENAI_*`). Keep new tests that way: mock
+  O*NET and OpenAI, never hit a live API from pytest. `test_static.py` runs a
+  flake8 undefined-name check as part of the suite.
+- TDD here means a failing pytest first, run and seen to fail for the right
+  reason, before any production code.
+- Worktrees have no `venv/` and no `.env` (both gitignored). Run tests from the
+  worktree root with the main checkout's interpreter and the worktree's source:
+  `PYTHONPATH=src /Users/chuck/dio-persona-builder/venv/bin/python -m pytest`.
+  Verified 2026-12-03: `PYTHONPATH` overrides the editable install, so this tests
+  the worktree's code. Do not run `pip install -e .` from a worktree: it would
+  repoint the main venv's editable install at that worktree. The installed
+  `diocesan-persona-builder` script always runs the main checkout's code.
+- Anything that needs credentials (`check_onet_connection.py`, `generate`) runs
+  from the main checkout. Ask before copying `.env` into a worktree.
+
+**Guardrails on top of the skills**
+- Local commits, as the skills direct, are fine. Never push, force-push, open a
+  PR, merge or delete a branch without the owner's explicit go in the current
+  conversation. `finishing-a-development-branch` offers merge locally, push and
+  PR, keep, or discard: wait for the answer; a discard needs the typed
+  confirmation the skill requires.
+- "Create a plan" means present it and stop (global rule). `writing-plans` ends
+  by asking which execution approach; do not start executing.
+- Subagent-driven execution spends tokens in a burst. Use it only when the owner
+  picks it at the handoff.
+- A live O*NET or OpenAI run costs quota or money. Single-role runs go to a
+  scratch directory; a full run needs the owner's go (see Test Commands).
+- The brainstorming skill's optional visual companion loads a logo from the
+  vendor's site that reports the superpowers version, not project details
+  (plugin README, "Visual companion telemetry"; opt out with
+  `SUPERPOWERS_DISABLE_TELEMETRY`). Ask before using it.
+- The global task-observer session-start protocol still runs first in every
+  session; `using-superpowers` loads alongside it.
+- Do not edit the plugin's files under `~/.claude/plugins/`.
 
 ## Current Status
 Live state is in **STATUS.md**. Do not trust a "production ready" claim here: the

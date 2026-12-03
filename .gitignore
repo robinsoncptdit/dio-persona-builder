@@ -108,6 +108,13 @@ ENV/
 env.bak/
 venv.bak/
 
+# Superpowers workflow (obra/superpowers): isolated worktrees and per-session
+# scratch state (brainstorm server, subagent-driven-development progress,
+# session diagnoses). Specs and plans are NOT ignored: they live in
+# docs/superpowers/ and are committed.
+.worktrees/
+.superpowers/
+
 # Spyder project settings
 .spyderproject
 .spyproject

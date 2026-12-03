@@ -292,21 +292,30 @@ pytest
 pytest --cov=diocesan_persona_builder
 
 # Run specific test file
-pytest diocesan_persona_builder/tests/test_csv_loader.py
+pytest src/diocesan_persona_builder/tests/test_csv_loader.py
 ```
 
 ### Code Quality
 
 ```bash
 # Format code
-black diocesan_persona_builder/
+black src/diocesan_persona_builder/
 
 # Lint code
-flake8 diocesan_persona_builder/
+flake8 src/diocesan_persona_builder/
 
 # Type checking
-mypy diocesan_persona_builder/
+mypy src/diocesan_persona_builder/
 ```
+
+### Workflow: superpowers
+
+Development here follows [obra/superpowers](https://github.com/obra/superpowers),
+a skills-based workflow for Claude Code: brainstorm a design, plan, build with
+test-driven development in an isolated git worktree, review, then finish the
+branch. Design specs and plans are committed under `docs/superpowers/`.
+`CLAUDE.md` has the project-specific rules (paths, the pytest and worktree
+commands, and what needs the owner's approval before anything is pushed).
 
 ### Project Structure
 

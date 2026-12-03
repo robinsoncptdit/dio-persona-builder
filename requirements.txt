@@ -1,27 +1,33 @@
-# Core dependencies
-click>=8.1.0
-pydantic>=2.0.0
-pydantic-settings>=2.0.0
-jinja2>=3.1.0
-requests>=2.31.0
-tenacity>=8.2.0
-pandas>=2.0.0
-python-dotenv>=1.0.0
-openai>=1.0.0  # For ChatGPT API conversion (v1.0+ required for new client syntax)
+# Runtime dependencies, pinned to the versions the test suite AND a real one-role
+# pipeline run passed on (2026-12-03, Python 3.13). setup.py carries the lower
+# bounds, set to the older versions that also passed (pydantic 2.11, openai 1.75,
+# pandas 2.3, ...). Upgrade by building a fresh venv, running pytest, then
+# running `generate` for one role before changing a pin.
+click==8.5.1
+pydantic==2.14.4
+pydantic-settings==2.16.4
+jinja2==3.1.6
+requests==2.34.2
+tenacity==9.2.1
+pandas==3.1.2
+python-dotenv==1.2.4
+openai==3.63.0
+rich==15.0.0
 
-# Agent frameworks
+# Test dependencies (test_static.py shells out to flake8)
+pytest==9.2.0
+pytest-cov==7.1.0
+pytest-mock==3.17.0
+flake8==7.5.0
+
+# Declared since the first commit but never imported anywhere in src/ or the root
+# scripts (checked 2026-12-03). They pull in most of the dependency tree.
+# Candidates for removal; left in place pending a decision.
 crewai>=0.1.0
 pydantic-ai>=0.0.1
 
-# Development dependencies
-pytest>=7.4.0
-pytest-cov>=4.1.0
-pytest-mock>=3.11.0
+# Development tools, not exercised by the tests, so left unpinned
 black>=23.0.0
-flake8>=6.0.0
 mypy>=1.4.0
 types-requests>=2.31.0
-
-# Optional dependencies
-rich>=13.0.0  # For better CLI output
-httpx>=0.24.0  # Alternative HTTP client
+httpx>=0.24.0

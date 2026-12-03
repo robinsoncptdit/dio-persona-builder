@@ -20,24 +20,27 @@ setup(
         "Topic :: Software Development :: Build Tools",
         "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
-        "Programming Language :: Python :: 3.10",
-        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.13",
     ],
-    python_requires=">=3.8",
+    # Tested on 3.13 only. 3.11 is the floor because requirements.txt pins
+    # pandas 3.x; the code itself needs 3.9+ (built-in generics in annotations).
+    python_requires=">=3.11",
+    # Lower bounds are the oldest versions verified to pass the suite (2026-12-03);
+    # requirements.txt pins the newest verified versions.
     install_requires=[
-        "click>=8.1.0",
-        "pydantic>=2.0.0",
-        "pydantic-settings>=2.0.0",
-        "jinja2>=3.1.0",
-        "requests>=2.31.0",
-        "tenacity>=8.2.0",
-        "pandas>=2.0.0",
-        "python-dotenv>=1.0.0",
+        "click>=8.2.1",
+        "pydantic>=2.11.5",
+        "pydantic-settings>=2.9.1",
+        "jinja2>=3.1.6",
+        "requests>=2.32.4",
+        "tenacity>=9.1.2",
+        "pandas>=2.3.0",
+        "python-dotenv>=1.1.0",
+        "openai>=1.75.0",  # was missing: cli.py and technology_filter.py import it at load
+        "rich>=13.9.4",
+        # Declared since the first commit but never imported (checked 2026-12-03).
         "crewai>=0.1.0",
         "pydantic-ai>=0.0.1",
-        "rich>=13.0.0",
     ],
     entry_points={
         "console_scripts": [

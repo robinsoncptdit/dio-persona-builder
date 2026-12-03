@@ -38,6 +38,16 @@ console = Console()
 # `generate` raised NameError, masking the real error and crashing the run.
 logger = logging.getLogger(__name__)
 
+def is_failed_status(status: str) -> bool:
+    """True for task statuses that mean a role failed (fetch_failed, render_failed, conversion_failed)."""
+    return status.endswith("_failed")
+
+
+def count_failed(status_breakdown: dict) -> int:
+    """Total roles in a failed status. conversion_skipped is not a failure."""
+    return sum(count for status, count in status_breakdown.items() if is_failed_status(status))
+
+
 # Configure logging
 def setup_logging(log_level: str = "INFO", log_file: Optional[Path] = None):
     """Setup logging configuration with optional file handler."""
@@ -480,7 +490,7 @@ def generate(ctx, csv_path: Path, output_dir: Path, force: bool, role: Optional[
     table.add_column("Status", style="cyan")
     table.add_column("Count", style="white")
     for status, count in summary['status_breakdown'].items():
-        style = "green" if status == "completed" else "red" if status == "failed" else "yellow"
+        style = "green" if status == "completed" else "red" if is_failed_status(status) else "yellow"
         table.add_row(status.capitalize(), str(count), style=style)
     console.print(table)
     console.print(f"\n[cyan]Output files saved to:[/cyan] {base_output}")
@@ -498,6 +508,13 @@ def generate(ctx, csv_path: Path, output_dir: Path, force: bool, role: Optional[
             for role in unprocessed_roles:
                 log_file.write(f"{role}\n")
         console.print("[red]Some roles were not processed. Check logs/unprocessed_roles.log for details.[/red]")
+
+    # Exit non-zero when any role failed (fetch_failed, render_failed, conversion_failed),
+    # so scripts and CI can tell. conversion_skipped (no OpenAI key) is by design, not a failure.
+    failed_count = count_failed(summary['status_breakdown'])
+    if failed_count:
+        console.print(f"\n[red]{failed_count} role(s) failed. Exiting with status 1.[/red]")
+        sys.exit(1)
 
 
 @cli.command()

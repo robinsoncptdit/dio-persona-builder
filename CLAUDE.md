@@ -35,7 +35,7 @@ not `output/`. The `output/user/` files are superseded. Do not regenerate over
 - **Shared TechnologyFilter**: Single OpenAI client reused across personas for efficiency while maintaining persona-specific recommendations
 - **Custom Exception Hierarchy**: Specific error types (ONetConnectionError, OpenAIAPIError, etc.) for better debugging
 - **Three-Phase Generation**: Fetch → Render → Convert with accurate progress tracking
-- **Graceful Degradation**: Continues operation when OpenAI unavailable, preserves occupational personas. (Verified 2026-12-03: a quota error is caught and reported as `Conversion_failed`; the run still exits 0.)
+- **Graceful Degradation**: Continues operation when OpenAI unavailable, preserves occupational personas. (Verified 2026-12-03: a quota error is caught and reported as `Conversion_failed`, the persona files that did render are kept, and `generate` exits 1 if any role failed. `conversion_skipped`, meaning no OpenAI key, is not a failure.)
 - **OpenAI model is configuration**: `Settings.openai_model` / `OPENAI_MODEL`, default `gpt-4.1-mini`. Must be a non-reasoning chat model: the calls pass `max_tokens` and `temperature`, which gpt-5* models reject.
 
 ## Test Commands
